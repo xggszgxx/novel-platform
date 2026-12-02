@@ -1,18 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 
-<!-- 调节字体的工具栏 -->
-<div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 20px; padding: 10px; background: #f8f9fa; border-radius: 6px;">
-    <span style="font-size: 14px; color: #666;">字体大小：</span>
-    <button onclick="changeFontSize(-1)" style="padding: 6px 14px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 16px;">A-</button>
-    <button onclick="resetFontSize()" style="padding: 6px 14px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 14px;">默认</button>
-    <button onclick="changeFontSize(1)" style="padding: 6px 14px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 16px;">A+</button>
-</div>
-
 <!-- 章节标题 -->
 <h2 style="text-align: center; margin-bottom: 30px;">{{ chapter.title }}</h2>
 
-<!-- 章节正文 -->
+<!-- 章节正文 (保留了防溢出换行) -->
 <div id="content" style="line-height: 1.8; font-size: 18px; white-space: pre-wrap; padding-bottom: 30px; border-bottom: 1px solid #ddd; word-wrap: break-word; overflow-wrap: break-word;">{{ chapter.content }}</div>
 
 <!-- 读者反馈区 -->
@@ -44,39 +36,5 @@
         {% endfor %}
     </div>
 </div>
-
-<!-- 字体调节逻辑的 JS 代码 -->
-<script>
-    var defaultSize = 18; 
-    
-    document.addEventListener("DOMContentLoaded", function() {
-        var savedSize = localStorage.getItem("readerFontSize");
-        if (savedSize) {
-            if (parseInt(savedSize) > 30) {
-                localStorage.removeItem("readerFontSize");
-                document.getElementById("content").style.fontSize = defaultSize + "px";
-            } else {
-                document.getElementById("content").style.fontSize = savedSize + "px";
-            }
-        }
-    });
-
-    function changeFontSize(delta) {
-        var content = document.getElementById("content");
-        var currentSize = parseFloat(window.getComputedStyle(content).fontSize);
-        if (isNaN(currentSize)) currentSize = defaultSize;
-        var newSize = currentSize + delta;
-        
-        if (newSize >= 14 && newSize <= 26) {
-            content.style.fontSize = newSize + "px";
-            localStorage.setItem("readerFontSize", newSize);
-        }
-    }
-
-    function resetFontSize() {
-        document.getElementById("content").style.fontSize = defaultSize + "px";
-        localStorage.setItem("readerFontSize", defaultSize);
-    }
-</script>
 
 {% endblock %}
