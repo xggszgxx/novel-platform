@@ -12,7 +12,7 @@
 <!-- 章节标题 -->
 <h2 style="text-align: center; margin-bottom: 30px;">{{ chapter.title }}</h2>
 
-<!-- 章节正文 (加了 id="content" 和防溢出样式) -->
+<!-- 章节正文 -->
 <div id="content" style="line-height: 1.8; font-size: 18px; white-space: pre-wrap; padding-bottom: 30px; border-bottom: 1px solid #ddd; word-wrap: break-word; overflow-wrap: break-word;">{{ chapter.content }}</div>
 
 <!-- 读者反馈区 -->
@@ -41,18 +41,17 @@
             </div>
         {% else %}
             <p style="color: #999; text-align: center;">还没有读者反馈，快来抢沙发吧！</p>
-        {% endif %}
+        {% endfor %}
     </div>
 </div>
 
-<!-- 字体调节逻辑的 JS 代码 (更稳定的版本) -->
+<!-- 字体调节逻辑的 JS 代码 -->
 <script>
-    var defaultSize = 18; // 默认字体大小
+    var defaultSize = 18; 
     
     document.addEventListener("DOMContentLoaded", function() {
         var savedSize = localStorage.getItem("readerFontSize");
         if (savedSize) {
-            // 如果之前存的字号大得离谱（比如大于30），强制重置为默认
             if (parseInt(savedSize) > 30) {
                 localStorage.removeItem("readerFontSize");
                 document.getElementById("content").style.fontSize = defaultSize + "px";
@@ -65,13 +64,9 @@
     function changeFontSize(delta) {
         var content = document.getElementById("content");
         var currentSize = parseFloat(window.getComputedStyle(content).fontSize);
-        
-        // 如果获取失败，用默认值
         if (isNaN(currentSize)) currentSize = defaultSize;
-        
         var newSize = currentSize + delta;
         
-        // 限制字号在 14px 到 26px 之间（手机阅读的黄金区间）
         if (newSize >= 14 && newSize <= 26) {
             content.style.fontSize = newSize + "px";
             localStorage.setItem("readerFontSize", newSize);
