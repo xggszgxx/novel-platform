@@ -4,43 +4,83 @@
 <!-- 调节字体的工具栏 -->
 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 20px; padding: 10px; background: #f8f9fa; border-radius: 6px;">
     <span style="font-size: 14px; color: #666;">字体大小：</span>
-    <button onclick="changeFontSize(-2)" style="padding: 4px 12px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer;">A-</button>
-    <button onclick="changeFontSize(2)" style="padding: 4px 12px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer;">A+</button>
+    <button onclick="changeFontSize(-1)" style="padding: 6px 14px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 16px;">A-</button>
+    <button onclick="resetFontSize()" style="padding: 6px 14px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 14px;">默认</button>
+    <button onclick="changeFontSize(1)" style="padding: 6px 14px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 16px;">A+</button>
 </div>
 
 <!-- 章节标题 -->
 <h2 style="text-align: center; margin-bottom: 30px;">{{ chapter.title }}</h2>
 
-<!-- 章节正文 (给正文加一个 id="content") -->
-<div id="content" style="line-height: 1.8; font-size: 18px; white-space: pre-wrap; padding-bottom: 30px; border-bottom: 1px solid #ddd;">{{ chapter.content }}</div>
+<!-- 章节正文 (加了 id="content" 和防溢出样式) -->
+<div id="content" style="line-height: 1.8; font-size: 18px; white-space: pre-wrap; padding-bottom: 30px; border-bottom: 1px solid #ddd; word-wrap: break-word; overflow-wrap: break-word;">{{ chapter.content }}</div>
 
 <!-- 读者反馈区 -->
 <div style="margin-top: 30px; background: #f8f9fa; padding: 20px; border-radius: 8px;">
     <h3>读者反馈 ({{ comments|length }})</h3>
     
- <!-- 字体调节逻辑的 JS 代码 -->
+    <!-- 反馈输入框 -->
+    {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('add_comment', chapter_id=chapter.id) }}" style="margin-bottom: 20px;">
+            <textarea name="content" rows="3" maxlength="300" required placeholder="写下你对本章的看法...（最多300字）" style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; resize: vertical;"></textarea>
+            <button type="submit" style="margin-top: 10px; background: #1a73e8; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">发布反馈</button>
+        </form>
+    {% else %}
+        <p style="color: #666;"><a href="{{ url_for('login') }}">登录</a> 后才能发表反馈。</p>
+    {% endif %}
+
+    <!-- 反馈列表 -->
+    <div>
+        {% for c in comments %}
+            <div style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; color: #888; font-size: 13px; margin-bottom: 8px;">
+                    <strong>{{ c.user.username }}</strong>
+                    <span>{{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+                <div style="color: #333; line-height: 1.5;">{{ c.content }}</div>
+            </div>
+        {% else %}
+            <p style="color: #999; text-align: center;">还没有读者反馈，快来抢沙发吧！</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 字体调节逻辑的 JS 代码 (更稳定的版本) -->
 <script>
-    // 页面加载时，自动读取用户上次保存的字体大小
+    var defaultSize = 18; // 默认字体大小
+    
     document.addEventListener("DOMContentLoaded", function() {
         var savedSize = localStorage.getItem("readerFontSize");
         if (savedSize) {
-            document.getElementById("content").style.fontSize = savedSize + "px";
+            // 如果之前存的字号大得离谱（比如大于30），强制重置为默认
+            if (parseInt(savedSize) > 30) {
+                localStorage.removeItem("readerFontSize");
+                document.getElementById("content").style.fontSize = defaultSize + "px";
+            } else {
+                document.getElementById("content").style.fontSize = savedSize + "px";
+            }
         }
     });
 
-    // 点击按钮改变字体大小的函数
     function changeFontSize(delta) {
         var content = document.getElementById("content");
-        // 获取当前的计算字号
         var currentSize = parseFloat(window.getComputedStyle(content).fontSize);
+        
+        // 如果获取失败，用默认值
+        if (isNaN(currentSize)) currentSize = defaultSize;
+        
         var newSize = currentSize + delta;
         
-        // 限制字体最小 12px，最大 36px，防止太离谱
-        if (newSize >= 12 && newSize <= 36) {
+        // 限制字号在 14px 到 26px 之间（手机阅读的黄金区间）
+        if (newSize >= 14 && newSize <= 26) {
             content.style.fontSize = newSize + "px";
-            // 将用户的选择保存到浏览器，下次打开还是这个大小
             localStorage.setItem("readerFontSize", newSize);
         }
+    }
+
+    function resetFontSize() {
+        document.getElementById("content").style.fontSize = defaultSize + "px";
+        localStorage.setItem("readerFontSize", defaultSize);
     }
 </script>
 
